@@ -16,9 +16,12 @@ function payload(input){
 function unpack(row){return {...row.payload,id:row.id,__revision:row.revision,__position:row.position}}
 function check(error){if(error)throw Error(error.message||'Data service unavailable')}
 export async function loadCollection(){
- const rows=[];for(let start=0;;start+=500){
-  const {data,error}=await table().select('id,position,payload,revision').order('position',{ascending:true}).order('id',{ascending:true}).range(start,start+499);
-  check(error);rows.push(...data);if(data.length<500)break;
+ const rows=[],pageSize=1000;for(let start=0;;start+=pageSize){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  let result;
+  try{result=await table().select('id,position,payload,revision').order('position',{ascending:true}).order('id',{ascending:true}).range(start,start+pageSize-1).abortSignal(controller.signal)}
+  finally{clearTimeout(timer)}
+  const {data,error}=result;check(error);rows.push(...data);if(data.length<pageSize)break;
  }
  return rows.map(unpack);
 }

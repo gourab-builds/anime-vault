@@ -44,3 +44,5 @@
 .sectionhead h2.weight-heading{font-size:clamp(27px,2.3vw,32px);line-height:1.12}
 .gallery-promo h3.weight-heading{font-size:clamp(27px,3.15vw,42px);line-height:1.12}
 .weight-glyph{-webkit-text-stroke:.12px currentColor}
+
+#hero-watch-count[aria-busy="true"] #hero-watch-value{visibility:hidden}

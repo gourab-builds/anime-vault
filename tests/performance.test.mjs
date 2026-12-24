@@ -13,7 +13,7 @@ test('production keeps personal watchlist data and third-party art copies out of
  assert(!fs.existsSync('dist/watchlist-data.mjs'));
  assert(!fs.existsSync('dist/posters/collection'));
  assert.doesNotMatch(app,/av-collection-v2|localStorage.setItem\(STORAGE_KEY/);
- assert.match(data,/\.range\(start,start\+499\)/);
+ assert.match(data,/pageSize=1000/);assert.match(data,/\.range\(start,start\+pageSize-1\)/);
  assert.match(html,/as="image" href="\.\/hero\.webp" fetchpriority="high"/);
 });
 test('offscreen headings and inactive shadow canvas do not eagerly rasterize',()=>{
