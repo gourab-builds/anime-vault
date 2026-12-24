@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/config.mjs
+dist/vendor/supabase.mjs
+.wrangler/
+private/
+*.tar.gz
+.DS_Store
+
+dist/_headers
+
+.openai/

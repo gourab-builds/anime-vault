@@ -1,0 +1,46 @@
+@font-face{font-family:'Vault Bodoni Display';src:url('./fonts/Bodoni-Moda-Display-Variable.woff?v=18') format('woff');font-style:normal;font-weight:400 900;font-display:swap}
+@font-face{font-family:'Vault DM Variable';src:url('./fonts/DM-Sans-Variable.woff') format('woff');font-style:normal;font-weight:100 1000;font-display:swap}
+/* Two distinct, non-blocking entrance animations: eyebrow scan; headline decode. */
+.hero-inner{animation:none}
+.hero .eyebrow{animation:vault-eyebrow-scan .86s cubic-bezier(.22,.74,.18,1) both;transform-origin:left}
+@keyframes vault-eyebrow-scan{from{opacity:0;clip-path:inset(0 100% 0 0);letter-spacing:3.8px;filter:blur(3px)}to{opacity:1;clip-path:inset(0 0 0 0);letter-spacing:1.8px;filter:blur(0)}}
+.hero h1 .hero-line{color:inherit;display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.065em;margin-bottom:-.065em}
+.hero h1 .hero-ink{display:inline-block;color:inherit;position:relative;animation:none}
+.hero h1 .hero-period{color:#88eaff}
+.hero h1.decoding .hero-ink{color:transparent}
+.hero h1 .decode-overlay{position:absolute;inset:0;pointer-events:none;white-space:nowrap;color:#eafaff}
+.hero h1 .decode-glyph{position:absolute;top:0;display:block;text-align:center;line-height:inherit;color:#8aeaff;opacity:.86;font-feature-settings:'tnum' 1}
+.hero h1 .decode-glyph.decoded{color:#effbff;opacity:1}
+/* Real single-ink variable font raster, precisely registered to its DOM text. */
+.weight-heading{position:relative;font-family:'Vault Bodoni Display','Bodoni Moda',Didot,Georgia,serif!important;font-weight:900!important;font-optical-sizing:none;letter-spacing:-.025em;overflow:visible}
+.weight-word{display:inline-block;white-space:nowrap}
+.weight-glyph{display:inline-block;width:var(--glyph-width,auto);text-align:center;font-weight:900;font-variation-settings:'wght' 900;vertical-align:baseline}
+.weight-baseline{display:inline-block;width:0;height:0;line-height:0;vertical-align:baseline;letter-spacing:0}
+.weight-layer-heavy{display:block;position:relative}
+.weight-raster{display:block;position:absolute;pointer-events:none;visibility:hidden;max-width:none}
+.weight-heading.weight-active .weight-layer-heavy{opacity:0}
+.weight-heading.weight-active .weight-raster{visibility:visible}
+@media(prefers-reduced-motion:reduce){.hero .eyebrow,.hero h1 .hero-ink{animation:none!important;opacity:1;clip-path:none;filter:none;transform:none}.weight-glyph{transition:none!important}}
+
+/* Compact completed-title counter: marker swipe and tabular count-up. */
+.hero-watch-stat{display:flex;align-items:center;gap:20px;width:max-content;max-width:100%;padding:0 0 0 2px;margin:-4px 0 19px;--count-digits:1;isolation:isolate}
+.hero-watch-label{display:flex;flex-direction:column;gap:6px;color:#eefbff;font-weight:750;font-size:15px;line-height:1.2}
+.hero-watch-label mark{background:none;color:inherit;position:relative;isolation:isolate;font-weight:800;padding:3px 3px;margin-left:-3px;white-space:nowrap}
+.hero-watch-label mark::before{content:"";position:absolute;inset:0 -4px;z-index:-1;background:linear-gradient(101deg,#38bdf8,#7dd3fc 38%,#38bdf8 94%);clip-path:polygon(1% 15%,96% 4%,100% 16%,98% 91%,2% 100%,0 83%);transform:scaleX(0);transform-origin:left center}
+@property --marker-progress{syntax:'<percentage>';inherits:true;initial-value:0%}
+.hero-watch-stat.counter-visible mark{--marker-progress:100%;animation:vault-marker-progress .78s cubic-bezier(.2,.72,.25,1) .15s both,vault-marker-ink .78s ease .15s both;color:#0a324d}
+.hero-watch-stat.counter-visible mark::before{transform:none;mask-image:linear-gradient(to right,#000 var(--marker-progress),transparent var(--marker-progress));-webkit-mask-image:linear-gradient(to right,#000 var(--marker-progress),transparent var(--marker-progress))}
+@keyframes vault-marker-progress{from{--marker-progress:0%}to{--marker-progress:100%}}
+@keyframes vault-marker-ink{0%,25%{color:#eefbff}80%,100%{color:#0a324d}}
+@keyframes vault-marker-swipe{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.hero-watch-label small{color:#acd6e7;font-size:11px;letter-spacing:.07em;font-weight:550}
+#hero-watch-value{font-family:'Vault DM Variable',sans-serif;font-size:clamp(38px,4.2vw,58px);font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1;font-weight:850;color:#e3faff;text-shadow:0 0 23px #79e8ff42;min-width:calc(var(--count-digits)*.62em);text-align:left}
+@media(max-width:760px){.hero-watch-stat{gap:13px;margin:0 0 16px}.hero-watch-label{font-size:13px}.hero-watch-label small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.hero-watch-stat.counter-visible mark{animation:none!important;--marker-progress:100%}.hero-watch-label mark::before{animation:none!important;transform:scaleX(1)}}
+
+/* Keep the gallery heading's original white wordmark and cyan punctuation. */
+.gallery-promo h3.weight-heading .weight-layer,.gallery-promo h3.weight-heading .weight-word,.gallery-promo h3.weight-heading .weight-glyph{color:inherit}
+.gallery-promo h3.weight-heading .weight-accent{color:#80eaff}
+.sectionhead h2.weight-heading{font-size:clamp(27px,2.3vw,32px);line-height:1.12}
+.gallery-promo h3.weight-heading{font-size:clamp(27px,3.15vw,42px);line-height:1.12}
+.weight-glyph{-webkit-text-stroke:.12px currentColor}

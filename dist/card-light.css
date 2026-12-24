@@ -1,0 +1,17 @@
+/* A viewport-sized shadow plane below the cards, no pointer interception. */
+.collection{position:relative;isolation:isolate}
+#card-light-shadow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;visibility:hidden}
+#card-light-shadow.active{visibility:visible}
+#cards{position:relative;z-index:1}
+/* Preserve the original inset glass reflections; locally attenuate neutral
+   shadows as the cast-shadow plane supplies the directed light physics. */
+#cards .anime-card.card-lit,#cards .anime-card.card-lit:hover{
+ box-shadow:inset 0 1px 1px #fffdf9e0,inset 1px 0 2px #e5faffb3,inset 0 -2px 3px #438ca64d,inset 0 5px 10px -6px #fffdf9da,
+ 0 8px 26px rgba(0,26,60,var(--card-ambient,.26)),0 2px 9px rgba(5,58,80,var(--card-contact,.40)),var(--card-shadow-x,0px) var(--card-shadow-y,0px) 34px rgba(0,4,18,var(--card-cast,0));
+}
+@media(prefers-reduced-motion:reduce),(hover:none){#card-light-shadow{display:none!important}}
+
+/* Keep existing soft CSS casts while the document is moving; the canvas
+ is redrawn once when scrolling settles. No continuous blur work. */
+html[data-scrolling=true] #card-light-shadow{visibility:hidden!important}
+#cards .anime-card.card-lit{transition-property:transform,border-color}

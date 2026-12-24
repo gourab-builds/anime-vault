@@ -1,0 +1,107 @@
+/* Heights as well as widths matter: the wheel's action is never inside the
+   scrolling options/preview region. Its glass style matches the other tools. */
+.dialog[data-dialog=wheel]{
+ width:min(860px,100%);max-height:calc(100dvh - 32px);padding:clamp(16px,2.3vw,25px);
+ display:flex;flex-direction:column;gap:12px;overflow:hidden;
+}
+.wheel-heading{flex:none;padding-right:34px}
+.dialog[data-dialog=wheel] h2{margin:0 0 5px;padding:0;font-size:clamp(21px,2.4vw,26px);line-height:1.15}
+.dialog[data-dialog=wheel] .wheel-heading p{margin:0;font-size:13px;line-height:1.35}
+.wheel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 4px 9px;scrollbar-width:thin}
+.wheel-input-panel{min-width:0;display:flex;flex-direction:column;gap:14px;align-self:center}
+.wheel-input-panel .wheel-tools{display:grid;grid-template-columns:1fr;gap:7px;justify-content:stretch;margin:0}
+.wheel-input-panel .wheel-tools button{white-space:normal;min-height:42px}
+.wheel-input-panel #custom-wheel{margin:0;min-width:0}
+.wheel-input-panel label{display:flex;flex-direction:column;gap:6px;font-weight:650}
+.wheel-input-panel textarea{width:100%;min-width:0;min-height:66px;height:clamp(74px,15dvh,124px);max-height:180px}
+.wheel-input-panel [data-action=apply-wheel]{margin:7px 0 0;min-height:40px;width:100%}
+.wheel-stage{display:grid;place-items:center;min-width:0;min-height:0;padding:8px}
+.dialog[data-dialog=wheel] .wheel-wrap{width:min(100%,clamp(132px,calc(100dvh - 232px),360px));margin:0;aspect-ratio:1;flex:none}
+.dialog[data-dialog=wheel] .wheel-wrap canvas{height:100%;width:100%;object-fit:contain}
+.dialog[data-dialog=wheel] .pointer{font-size:clamp(19px,3vw,29px);top:-9px}
+.dialog[data-dialog=wheel] .wheel-center{font-size:clamp(11px,1.6vw,17px)}
+.wheel-footer{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 0;border-top:1px solid #c1edff2e;min-width:0}
+.wheel-footer #spin-btn{min-height:44px;min-width:min(260px,100%);padding:12px 18px;font-size:14px;white-space:normal}
+.wheel-footer .winner{margin:0;width:100%;font-size:clamp(14px,2.3vw,19px);padding:8px;max-height:66px;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:640px) and (orientation:portrait){
+ .dialog[data-dialog=wheel]{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)));padding:21px 15px max(14px,env(safe-area-inset-bottom));gap:8px}
+ .wheel-layout{grid-template-columns:minmax(0,1fr);gap:7px;padding:4px 2px 8px}
+ .wheel-input-panel{gap:8px}
+ .wheel-input-panel .wheel-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .wheel-input-panel .wheel-tools button{font-size:12px;min-height:40px;padding:7px 6px}
+ .wheel-input-panel #custom-wheel textarea{height:clamp(62px,10dvh,90px);min-height:62px;font-size:14px}
+ .wheel-input-panel [data-action=apply-wheel]{margin-top:5px;min-height:36px;font-size:12px;padding:7px 10px}
+ .wheel-stage{padding:5px 4px}
+ .dialog[data-dialog=wheel] .wheel-wrap{width:min(100%,clamp(120px,calc(100dvh - 395px),310px))}
+ .wheel-footer #spin-btn{width:100%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .dialog[data-dialog=wheel]{width:min(900px,calc(100% - 16px));max-height:calc(100dvh - 14px);padding:10px 13px;gap:6px;border-radius:16px}
+ .dialog[data-dialog=wheel] .wheel-heading p{font-size:11px}
+ .dialog[data-dialog=wheel] h2{font-size:19px}
+ .wheel-layout{gap:9px;padding:2px 4px}
+ .wheel-input-panel{gap:6px}
+ .wheel-input-panel .wheel-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .wheel-input-panel .wheel-tools button{min-height:32px;font-size:11px;padding:5px}
+ .wheel-input-panel textarea{height:58px;min-height:44px;font-size:13px}
+ .wheel-input-panel [data-action=apply-wheel]{min-height:32px;padding:5px;font-size:12px}
+ .dialog[data-dialog=wheel] .wheel-wrap{width:min(100%,clamp(100px,calc(100dvh - 168px),260px))}
+ .wheel-footer{padding-top:5px}
+ .wheel-footer #spin-btn{min-height:40px;padding:7px 14px}
+}
+@media(max-width:760px){
+ .hero-inner{max-width:100%;min-width:0}
+ .hero-watch-stat{flex-wrap:wrap}
+ .tabs{max-width:100%}
+ .toolbar{min-width:0}
+ .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .calendar-grid .day{min-width:0;padding:0}
+ .gallery-instruction{white-space:normal;width:max-content}
+ .gallery-instruction small{line-height:1.3}
+ .gallery-utilities .gallery-control,.gallery-hud>#gallery-back{min-height:44px;min-width:44px}
+ .gallery-list-item b,.gallery-detail h2{overflow-wrap:anywhere}
+ .form-grid>*{min-width:0}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .collection .sectionhead{flex-wrap:wrap}
+ .sectionhead>div,.toolbar{min-width:0}
+ .calendar{grid-template-columns:minmax(0,1fr)}
+ .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .topbar .crumb{overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+@media(max-width:360px){
+ .hero-inner{padding:21px 14px}
+ .hero h1{font-size:clamp(30px,10.7vw,39px)}
+ .hero-watch-stat{gap:8px}
+ .hero-watch-label{font-size:12px}
+ #hero-watch-value{font-size:39px}
+ .stat{padding:10px;min-width:0}
+ .stat .stat-top{white-space:normal;line-height:1.2}
+ .card-meta{font-size:11px;gap:4px}
+ .card-actions{gap:4px}
+ .card-actions button{min-height:36px;font-size:11px}
+ .dialog:not([data-dialog=wheel]) .form-grid{grid-template-columns:minmax(0,1fr)}
+ .gallery-heading h1{font-size:18px}
+ .gallery-heading small{font-size:10px}
+ .gallery-utilities{gap:3px}
+ .gallery-utilities .gallery-control,.gallery-hud>#gallery-back{min-width:40px;min-height:40px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .gallery-list{top:62px;bottom:65px}
+ .gallery-instruction{bottom:8px;padding:6px 11px}
+ .gallery-hud{top:8px}
+}
+/* Browser scrollbars may reduce a 320px viewport by ~15px on desktops. */
+body{min-width:0}
+@media(max-width:760px){
+ .dialog[data-dialog=wheel]{animation:wheel-enter .19s var(--neu-ease) both}
+ @keyframes wheel-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+@media(max-width:360px){
+ .sectionhead{flex-wrap:wrap;gap:7px}
+ .sectionhead h2.weight-heading{font-size:24px}
+ .sectionhead .badge{white-space:nowrap}
+ .gallery-promo h3.weight-heading{font-size:25px}
+}
+
+@media(max-width:360px) and (orientation:portrait){.dialog[data-dialog=wheel] .wheel-wrap{width:min(100%,clamp(120px,calc(100dvh - 407px),290px))}}

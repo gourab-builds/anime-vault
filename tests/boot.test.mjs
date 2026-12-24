@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {waitForCritical} from '../dist/boot.mjs';
+test('the loader resolves immediately when critical assets finish rather than imposing a fake progress delay',async()=>{
+ let ended=false;const result=await waitForCritical([Promise.resolve('ready')],1000,()=>12,id=>{assert.equal(id,12);ended=true});
+ assert.deepEqual(result,[{status:'fulfilled',value:'ready'}]);assert(ended);
+});
+test('slow or failed hero assets cannot stall entry forever',async()=>{
+ let timeout;const result=waitForCritical([new Promise(()=>{})],1250,(f,ms)=>{assert.equal(ms,1250);timeout=f;return 8},()=>{});
+ timeout();assert.equal(await result,'budget-exhausted');
+ const rejected=await waitForCritical([Promise.reject(Error('decode failed'))],1000,()=>1,()=>{});
+ assert.equal(rejected[0].status,'rejected');
+});
+test('critical splash is embedded before styles, while entrance motions and the offscreen library wait for reveal',()=>{
+ const html=fs.readFileSync('dist/index.html','utf8'),app=fs.readFileSync('dist/app.js','utf8'),text=fs.readFileSync('dist/text-motion.mjs','utf8');
+ assert(html.indexOf('data-vault-loading')<html.indexOf('rel="stylesheet"'));
+ assert.match(html,/id="vault-loader" role="status"/);
+ assert.match(html,/prefers-reduced-motion:reduce/);
+ assert.match(html,/vault-loader-retry/);
+ assert.match(app,/async function initialize\(\)\{try\{items=await authApi.loadCollection\(\);apiReady=true;render\(true\)/);
+ assert.match(app,/new window.IntersectionObserver/);
+ assert.match(app,/finishPendingCards\(\)/);
+ assert.match(text,/addEventListener\('vault:revealed',startEntrance,\{once:true\}\)/);
+});

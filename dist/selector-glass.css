@@ -1,0 +1,24 @@
+/* GPU-drawn liquid lens is behind labels; the underlying buttons stay still,
+   readable, semantic, clickable and keyboard-accessible. */
+#nav.lens-enabled,.tabs.lens-enabled{position:relative;isolation:isolate}
+.selector-lens,.selector-lens-fallback{position:absolute;left:0;top:0;display:block;pointer-events:none;z-index:0;max-width:none;max-height:none;overflow:hidden}
+.selector-lens-fallback{border-radius:13px;border:1px solid #c3f8ffb0;background:radial-gradient(ellipse at 25% 4%,#e5fcffb8,transparent 55%),linear-gradient(150deg,#bceffcbb,#48bbdba6 72%,#a2eff5b8);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px #1f739996,0 3px 12px #001d3850;backdrop-filter:blur(2px) saturate(1.4);-webkit-backdrop-filter:blur(2px) saturate(1.4)}
+#nav.lens-enabled .navbutton,.tabs.lens-enabled .tab{position:relative;z-index:1}
+#nav.lens-enabled .navbutton.active,.tabs.lens-enabled .tab.active,.tabs.lens-enabled.tab-ready .tab.active{background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:#07364b!important}
+#nav.lens-enabled .navbutton.active .count{background:#d5faff55;color:#083a51}
+.tabs.lens-enabled::before{display:none}
+#nav.lens-enabled .navbutton.active{touch-action:none;cursor:grab}
+.tabs.lens-enabled .tab.active{touch-action:pan-y;cursor:grab}
+#nav.lens-dragging .navbutton,.tabs.lens-dragging .tab{cursor:grabbing!important}
+#nav.lens-dragging .navbutton.active,.tabs.lens-dragging .tab.active{color:#d9f7ff!important}
+#nav.lens-dragging .navbutton.active .count{background:#001d3c36;color:#e0f8ff}
+#nav.lens-dragging .navbutton.lens-target,.tabs.lens-dragging .tab.lens-target{color:#07364b!important}
+#nav.lens-dragging .navbutton.lens-target .count{background:#d5faff55;color:#083a51}
+#nav.lens-dragging .navbutton:hover,.tabs.lens-dragging .tab:hover{background:transparent;box-shadow:none}
+#nav.lens-enabled .navbutton.active:active,.tabs.lens-enabled .tab.active:active{transform:none}
+@media(prefers-reduced-motion:reduce){#nav.lens-enabled .navbutton.active,.tabs.lens-enabled .tab.active{cursor:pointer}}
+
+/* The category rail is horizontal-only. Keeping its canvas inside the client
+   box avoids phantom vertical overflow during trackpad gestures. */
+.tabs.lens-enabled{overflow-y:hidden;overscroll-behavior-y:auto}
+.tabs .selector-lens{max-height:100%}

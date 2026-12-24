@@ -1,0 +1,9 @@
+{
+ "name":"anime-vault",
+ "version":"1.0.0",
+ "private":true,
+ "type":"module",
+ "scripts":{"build":"node scripts/build.mjs","check":"node --test tests/*.test.mjs","preview":"npx --no-install wrangler pages dev dist"},
+ "dependencies":{"@supabase/supabase-js":"2.121.0"},
+ "devDependencies":{"esbuild":"0.27.3","wrangler":"4.177.0"}
+}

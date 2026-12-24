@@ -1,0 +1,68 @@
+/* Video 5 #9. Its own layer: above the blue background, below all app content. */
+body::before{z-index:-2}
+.grid-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background-image:linear-gradient(90deg,#b8f3ff19 1px,transparent 1px),linear-gradient(#b8f3ff19 1px,transparent 1px);
+  background-size:36px 36px}
+.grid-layer.canvas-ready{background:none}
+#warped-grid{width:100%;height:100%;display:block;pointer-events:none}
+/* Liquid glass: clear tinted cores, directional reflections, convex polished rims.
+   Less diffusion than the original frosting, plus two differently lit edges.
+   Components retain their original foreground ink/size and interactions. */
+:root{
+  --liquid-dark:radial-gradient(ellipse at var(--lens-x,28%) var(--lens-y,0%),#d4faff2e 0%,#a8edff10 33%,transparent 67%),linear-gradient(151deg,#96e1fa38 0%,#317f9f22 31%,#0a385c65 68%,#72c7e94a 100%);
+  --liquid-light:radial-gradient(ellipse at var(--lens-x,27%) var(--lens-y,0%),#ffffffb8 0%,#deffff3d 35%,transparent 72%),linear-gradient(149deg,#d7f5ffdf 0%,#c5e9f3bd 38%,#a8dbedbd 72%,#c3f0f9d9 100%);
+  --liquid-dark-shadow:inset 0 1px 1px #f0fdffb0,inset 1px 0 1px #d7f5ff50,inset -1px -2px 2px #a5edff4d,inset 0 6px 10px -8px #fffdf9b3,0 8px 23px #001d3650,0 1px 2px #041b3a66;
+  --liquid-light-shadow:inset 0 1px 1px #fffdf9e0,inset 1px 0 2px #e5faffb3,inset 0 -2px 3px #438ca64d,inset 0 5px 10px -6px #fffdf9da,0 7px 19px #001a3c42,0 2px 5px #053a5066;
+}
+.glass-rail,.topbar,.tabs,.view-switch,.empty{
+  background:var(--liquid-dark);border-color:#bdefff75;box-shadow:var(--liquid-dark-shadow);
+  -webkit-backdrop-filter:blur(8px) saturate(1.55);backdrop-filter:blur(8px) saturate(1.55)
+}
+.glass-rail,.topbar,.stat,.anime-card,.calendar,.tabs,.view-switch,.hero,.dialog{
+  /* A finely curved, translucent rim rather than a flat blurred rectangle. */
+  border-top-color:#e9fcffbb;border-left-color:#d8f8ffa3;border-right-color:#76cce97a;border-bottom-color:#7bbbd775;
+}
+.glass-rail,.topbar,.stat,.calendar,.hero,.dialog{position:relative}
+.topbar{position:sticky}
+.stat,.anime-card,.calendar{
+  background:var(--liquid-light);box-shadow:var(--liquid-light-shadow);
+  -webkit-backdrop-filter:blur(7px) saturate(1.4);backdrop-filter:blur(7px) saturate(1.4)
+}
+.stat:hover,.anime-card:hover{background:var(--liquid-light);box-shadow:var(--liquid-light-shadow),0 9px 22px #05324f3b;border-color:#ecfcffb5}
+.stat .stat-top,.stat small{color:#264b5e!important}.stat b,.card-info h3{color:#10394f}
+.card-meta,.calendar .eyebrow,.weekday{color:#264c60}
+.hero{box-shadow:var(--liquid-dark-shadow),0 14px 34px #00263d3d;border-top-color:#e0fbffb3}
+.hero::after,.glass-rail::before,.topbar::before,.stat::after,.anime-card::after,.calendar::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  /* Elliptical, layered rim reflections give a rounded optical edge. */
+  box-shadow:inset 0 6px 12px -10px #fff,inset 6px 0 12px -10px #f2fdffb3,inset -4px -5px 10px -9px #b5f2ffb8;
+  background:linear-gradient(143deg,#ffffff13,transparent 15%,transparent 77%,#bef1ff1c 100%);
+}
+.anime-card{position:relative}
+.hero::after{background:linear-gradient(143deg,#cdf7ff15,transparent 23%,transparent 77%,#84d4f01f);z-index:1}
+.glass-rail::before,.topbar::before,.stat::after,.calendar::after,.anime-card::after{z-index:0}
+.primary,.tabs::before,.view-button[aria-pressed=true],.avatar,.navbutton.active{
+  background:radial-gradient(ellipse at 25% 5%,#f4fdffb8,transparent 58%),linear-gradient(158deg,#bdefff,#56c1df 66%,#91dff0);
+  border:1px solid #cef7ffb0;box-shadow:inset 0 1px 1px #fff, inset 0 -2px 3px #1c779a73,0 4px 12px #00284345
+}
+.tabs.tab-ready .tab.active{background:transparent;border:0;box-shadow:none}
+.tab.active{border:0}
+.navbutton.active{color:#073e54}.navbutton.active .count{color:#073e54;background:#d9f7ff67}
+.secondary,.login-btn,.iconbutton,.close,.rail-toggle{
+  background:radial-gradient(ellipse at 30% 0%,#d6faff55,transparent 64%),linear-gradient(145deg,#b9ecff27,#1765824a 72%,#72cfee42);
+  border-color:#b8e9fa8c;box-shadow:inset 0 1px 1px #f1fcff80,inset 0 -1px 2px #abedff46,0 4px 10px #001f383d
+}
+.secondary:hover,.login-btn:hover,.iconbutton:hover,.rail-toggle:hover{background:radial-gradient(ellipse at 30% 0%,#e7fbff77,transparent 68%),linear-gradient(145deg,#d2efff44,#358fb05c)}
+.rail-toggle{position:absolute;border-radius:50%;color:#eafcff;background:linear-gradient(145deg,#c4f4ff9e,#266b8be6)}
+.primary:active,.secondary:active,.login-btn:active,.iconbutton:active,.close:active,.view-button:active{box-shadow:var(--neu-press)}
+.searchwrap,.rail-search,.command-search,.toolbar select,.dialog select{background-color:#07334b7d;border-color:#c3edfc6b;box-shadow:inset 0 2px 4px #001a3569,inset 0 -1px 1px #c4f0ff62}
+.dialog{background:radial-gradient(ellipse at var(--lens-x,26%) var(--lens-y,0%),#89cde14a,transparent 65%),linear-gradient(145deg,#124c68eb,#07334de8 70%,#14516ae8);box-shadow:var(--liquid-dark-shadow),0 25px 65px #001325ac;backdrop-filter:blur(12px) saturate(1.32);-webkit-backdrop-filter:blur(12px) saturate(1.32)}
+.card-actions button{background:linear-gradient(150deg,#effaffcc,#c2e2edaa);box-shadow:inset 0 1px 1px #fff, inset 0 -1px 2px #579cb131,0 2px 5px #11445a36}
+.poster{box-shadow:inset 1px 2px 7px #00233b99,0 1px 2px #f4fdffb8}
+#toast,.poster .poster-preview{box-shadow:var(--liquid-dark-shadow),0 10px 26px #00152a80}
+@media(max-width:760px){.grid-layer{background-size:30px 30px}.grid-layer.canvas-ready{background:none}.sidebar{background:#0a3551ed}.sidebar .glass-rail{backdrop-filter:none;-webkit-backdrop-filter:none}.stat,.anime-card,.calendar{backdrop-filter:blur(5px) saturate(1.3);-webkit-backdrop-filter:blur(5px) saturate(1.3)}}
+@media(prefers-reduced-motion:reduce){.grid-layer{opacity:.8}}
+/* Keep the glass dialog close control out of the heading and restore original anchor. */
+.dialog .close{position:absolute;top:14px;right:14px;z-index:3;width:34px;height:34px;display:grid;place-items:center;padding:0}
+.dialog h2{padding-right:32px}
+@media(max-width:760px){.dialog .close{top:15px;right:13px}}
