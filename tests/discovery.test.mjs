@@ -49,3 +49,11 @@ test('structured website metadata matches public homepage, publisher attribution
  assert.match(html,/<footer>[^<]*[\s\S]*?Personal anime watchlist by <a href="https:\/\/github.com\/gourab-builds"[^>]*>Gourab Dandapat<\/a>/);
  assert.match(sitemap,/<lastmod>2026-12-25<\/lastmod>/);
 });
+
+test('IndexNow proof is generated only from optional build configuration and ignored narrowly',()=>{
+ const builder=read('scripts/build.mjs'),ignore=read('.gitignore');
+ assert.ok(builder.includes("if(env.INDEXNOW_KEY)"));
+ assert.ok(builder.includes("!/^"+"[0-9a-f]{32}$/" + ".test(env.INDEXNOW_KEY)"));
+ assert.ok(builder.includes("fs.writeFileSync('dist/'+env.INDEXNOW_KEY+'.txt',env.INDEXNOW_KEY)"));
+ assert.ok(ignore.split(/\r?\n/).includes('/dist/'+'[0-9a-f]'.repeat(32)+'.txt'));
+});

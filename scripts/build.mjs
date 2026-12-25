@@ -16,6 +16,12 @@ for(const file of ['pdf.min.mjs','pdf.worker.min.mjs']){
  fs.copyFileSync('node_modules/pdfjs-dist/legacy/build/'+file,'dist/vendor/'+file);
 }
 fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','dist/vendor/LICENSE.pdfjs');
+// Optional build-only proof for CI/hosting environments that do not have the
+// local generated verification file. It must never appear in source history.
+if(env.INDEXNOW_KEY){
+ if(!/^[0-9a-f]{32}$/.test(env.INDEXNOW_KEY))throw Error('INDEXNOW_KEY must be 32 lowercase hexadecimal characters.');
+ fs.writeFileSync('dist/'+env.INDEXNOW_KEY+'.txt',env.INDEXNOW_KEY);
+}
 console.log('Production frontend built.');
 import {createHash} from 'node:crypto';
 const html=fs.readFileSync('dist/index.html','utf8');

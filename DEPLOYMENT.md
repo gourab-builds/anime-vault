@@ -40,6 +40,16 @@ The first create uses the CLI’s classic Pages option; the existing production 
 
 The public homepage is the sole canonical URL in the sitemap. Gallery and administration screens share the homepage using fragment navigation (e.g. `#admin`); fragments are not separate HTTP routes. Unknown paths receive the static 404 page. Robots directives are crawler guidance, not access control; owner authentication and RLS remain mandatory. When deploying a fork or custom domain, update canonical/share URLs and the crawler files (`dist/robots.txt`, `dist/sitemap.xml`, `dist/llms.txt`) to its public HTTPS URL.
 
+### Optional IndexNow ownership proof
+
+For an established deployment, retain its existing host-specific IndexNow key file in `dist/` when rebuilding and deploying. The file must be publicly accessible at the website root, but its filename and value are intentionally excluded from source control and the public sitemap. To generate a key once for a new host, run:
+
+```bash
+node -e 'const {randomBytes}=require("node:crypto"); const fs=require("node:fs"); const key=randomBytes(16).toString("hex"); fs.writeFileSync("dist/"+key+".txt",key,{flag:"wx"});'
+```
+
+Keep a private copy of that host key. For a build on another machine or Git-integrated host, supply the same value using the optional build environment variable `INDEXNOW_KEY` (32 lowercase hex characters); the build recreates the proof file in `dist/`. Do not put the key or its filename in a README, commit, or public issue. Submit only canonical public URLs to IndexNow, following the [official protocol documentation](https://www.indexnow.org/documentation). This verification is unrelated to owner authentication.
+
 ## 4. Owner onboarding
 
 Open the deployed site. Choose Owner access → Open admin dashboard → Verify owner access. Sign in with the account created in Supabase. For first use, scan the TOTP QR into your authenticator and enter its current six-digit code. The owner is now able to edit. A dashboard session requests fresh TOTP after the app's 15-minute dashboard access window. Back to vault locks editing; click Unlock inline editing to set a private 6–12 digit quick PIN after real account verification. On an already verified trusted device, the PIN unlocks the inline UI without requiring a new login. It is salted and hashed locally; the RLS checks remain the actual authorization. Use Sign out when leaving an untrusted/shared device. Reset device PIN clears the convenience lock and signs out, so a proper password/MFA sign-in is required again.
