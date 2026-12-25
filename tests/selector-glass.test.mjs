@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {elasticAmount,verticalElasticAmount,horizontalElasticAmount,stretchedRect,fitLensRect,nearestIndex,fragmentSource} from '../dist/selector-glass.mjs';
+import {elasticAmount,verticalElasticAmount,horizontalElasticAmount,stretchedRect,fitLensRect,nearestIndex,nearestDropIndex,statusKeyIndex,edgeScrollDelta,fragmentSource} from '../dist/selector-glass.mjs';
 import {localWeight,referenceWeight,weightSample} from '../dist/text-motion.mjs';
 test('lens force increases with travel, velocity or stylus pressure and is bounded',()=>{
  assert(elasticAmount(100,1)>elasticAmount(10,0));
@@ -87,4 +87,49 @@ test('horizontal glass never compresses its cross-axis during fast or long trave
  }
  assert.equal(horizontalElasticAmount(-2),horizontalElasticAmount(2));
  assert.equal(horizontalElasticAmount(0),0);assert(horizontalElasticAmount(100)<=.36);
+});
+
+test('fast drop uses precise release coordinate including between-centre directional midpoint',()=>{
+ const centers=[50,150,250,350,450,550];
+ assert.equal(nearestDropIndex(centers,549,1),5);
+ assert.equal(nearestDropIndex(centers,251,-1),2);
+ assert.equal(nearestDropIndex(centers,300,1),3);
+ assert.equal(nearestDropIndex(centers,300,-1),2);
+ assert.equal(nearestDropIndex(centers,-100,-1),0);
+ assert.equal(nearestDropIndex(centers,999,1),5);
+ const js=fs.readFileSync('dist/selector-glass.mjs','utf8');
+ assert.match(js,/const moved=d\.moved\|\|\(!cancel&&hasPosition&&Math\.abs\(p-d\.origin\)>5\)/);
+ assert.match(js,/d\.last=p;forceGoal=0;updateDragGoal\(p\)/);
+ assert.match(js,/setTarget\(near\(pos,drag\.direction\)\)/);
+ assert.match(js,/if\(!cancel&&picked&&picked!==current\(\)\)\{picked\.click\(\)/);
+});
+test('horizontal filters and sidebar have independent arrow navigation with Home and End',()=>{
+ assert.equal(statusKeyIndex('ArrowRight',5,6),0);
+ assert.equal(statusKeyIndex('ArrowLeft',0,6),5);
+ assert.equal(statusKeyIndex('Home',4,6),0);
+ assert.equal(statusKeyIndex('End',1,6),5);
+ assert.equal(statusKeyIndex('ArrowDown',4,6,'y'),5);
+ assert.equal(statusKeyIndex('ArrowUp',0,6,'y'),5);
+ assert.equal(statusKeyIndex('ArrowRight',3,6,'y'),-1);
+ assert.equal(statusKeyIndex('ArrowDown',3,6),-1);
+ const app=fs.readFileSync('dist/app.js','utf8'),carousel=fs.readFileSync('dist/carousel.mjs','utf8');
+ assert.match(app,/b\.tabIndex=active\?0:-1/);
+ assert.match(carousel,/e\.defaultPrevented\|\|e\.target\?\.closest\?\.\('#tabs'\)/);
+ assert.match(app,/changeCat\(b\.dataset\.cat,!!b\.closest\('#tabs'\)\)/);
+});
+test('edge-scroll provides bounded and symmetric continuous drag behavior on narrow touch lanes',()=>{
+ assert.equal(edgeScrollDelta(150,300,16),0);
+ assert(edgeScrollDelta(300,300,16)>0);
+ assert.equal(edgeScrollDelta(0,300,16),-edgeScrollDelta(300,300,16));
+ assert(Math.abs(edgeScrollDelta(-100,300,1000))<=45*.64);
+});
+
+test('touch capture transfer is not cancellation and the library retains a stable scroll anchor',()=>{
+ const js=fs.readFileSync('dist/selector-glass.mjs','utf8'),app=fs.readFileSync('dist/app.js','utf8'),css=fs.readFileSync('dist/carousel.css','utf8');
+ assert.match(js,/lostpointercapture',e=>\{if\(e.target===host\)finish\(e,true\)\}/);
+ assert.match(app,/anchor=fromTabs\|\|\(before.bottom>0&&before.top<window.innerHeight\)/);
+ assert.match(app,/render\(false,true\)/);
+ assert.match(app,/window.scrollBy\(\{top:shift,behavior:'instant'\}\)/);
+ assert.match(app,/animate\?\.\(\[\{opacity:\.82\},\{opacity:1\}\]/);
+ assert.match(css,/\.collection\{min-block-size:calc\(100dvh - 90px\)\}/);
 });

@@ -32,6 +32,27 @@ export function stretchedRect(base,axis,delta,force,limit){
 export function nearestIndex(centers,position){
  let idx=-1,best=Infinity;for(let i=0;i<centers.length;i++){let delta=Math.abs(centers[i]-position);if(delta<best){best=delta;idx=i}}return idx;
 }
+// The final physical pointer position, rather than the lagging painted pill
+// or last pointermove, decides a drop. Midpoints follow direction.
+export function nearestDropIndex(centers,position,direction=0){
+ let idx=-1,best=Infinity;
+ for(let i=0;i<centers.length;i++){
+  const delta=Math.abs(centers[i]-position);
+  if(delta<best||(delta===best&&direction>0)){best=delta;idx=i}
+ }
+ return idx;
+}
+export function statusKeyIndex(key,index,length,axis='x'){
+ if(length<1)return -1;
+ if(key==='Home')return 0;if(key==='End')return length-1;
+ if(key===(axis==='x'?'ArrowLeft':'ArrowUp'))return (index-1+length)%length;
+ if(key===(axis==='x'?'ArrowRight':'ArrowDown'))return (index+1)%length;
+ return -1;
+}
+export function edgeScrollDelta(position,width,dt){
+ const edge=Math.min(38,width*.16),left=clamp((edge-position)/edge,0,1),right=clamp((position-(width-edge))/edge,0,1);
+ return (right*right-left*left)*Math.min(45,dt)*.64;
+}
 export const vertexSource=`attribute vec2 aPos; void main(){gl_Position=vec4(aPos,0.,1.);}`;
 export const fragmentSource=`
 precision mediump float;
@@ -154,41 +175,64 @@ function mountSelector(host,axis,selector){
  function tick(now){
   frame=0;if((scrolling()&&!drag)||document.body.classList.contains('rail-shifting')){last=0;return}const dt=last?Math.min(45,now-last):16;last=now;
   if(!goal||!state)return;
-  if(drag?.moved&&now-drag.time>75&&forceGoal>0){
-   forceGoal=0;const m=measure();goal=stretchedRect(drag.original,axis,drag.delta||0,0,axis==='x'?m.w:m.h);
+  let edgeMoving=false;
+  if(axis==='x'&&drag?.moved){
+   const m=measure(),max=Math.max(0,host.scrollWidth-host.clientWidth);
+   const next=clamp(host.scrollLeft+edgeScrollDelta(drag.last-m.left,m.w,dt),0,max);
+   if(Math.abs(next-host.scrollLeft)>.2){host.scrollTo({left:next,behavior:'instant'});edgeMoving=true;updateDragGoal(drag.last)}
   }
-  const k=reduced.matches?1:1-Math.exp(-dt/(drag?35:77));let moving=false;
+  if(drag?.moved&&now-drag.time>75&&forceGoal>0){forceGoal=0;updateDragGoal(drag.last)}
+  const k=reduced.matches?1:1-Math.exp(-dt/(drag?16:64));let moving=false;
   for(const key of ['x','y','w','h']){state[key]+=(goal[key]-state[key])*k;if(Math.abs(goal[key]-state[key])<.22)state[key]=goal[key];else moving=true}
   force+=(forceGoal-force)*k; if(Math.abs(forceGoal-force)<.008)force=forceGoal;else moving=true;
   if(now-lastGrid>85&&(now<gridUntil||moving||drag)){stamp++;lastGrid=now}
-  paint();if(moving||now<gridUntil||(drag?.moved&&forceGoal>0))request();else last=0;
+  paint();if(moving||edgeMoving||now<gridUntil||(drag?.moved&&forceGoal>0))request();else last=0;
  }
- function near(pos){const list=items(),idx=nearestIndex(list.map(b=>center(local(b))),pos);return list[idx]}
+ function near(pos,direction=0){const list=items(),centers=list.map(b=>center(local(b))),idx=nearestDropIndex(centers,pos,direction);return list[idx]}
  function setTarget(b){if(chosen===b)return;chosen?.classList.remove('lens-target');chosen=b;chosen?.classList.add('lens-target')}
  function down(e){
-  if(e.button!==0||drag||reduced.matches)return;
+  // A new physical click is legitimate even immediately after a drag.
+  suppressUntil=0;
+  if(e.button!==0||drag)return;
   const active=current(),b=e.target.closest(selector);if(!active||b!==active)return;
-  let original=local(active),hr=host.getBoundingClientRect();
-  drag={id:e.pointerId,origin:axis==='x'?e.clientX:e.clientY,original,hl:axis==='x'?hr.left:hr.top,last:axis==='x'?e.clientX:e.clientY,time:performance.now(),speed:0,moved:false};
+  const original=local(active),hr=host.getBoundingClientRect(),p=axis==='x'?e.clientX:e.clientY,hl=axis==='x'?hr.left:hr.top;
+  drag={id:e.pointerId,origin:p,original,hl,grabOffset:p-hl-center(original),last:p,time:performance.now(),speed:0,moved:false,direction:0};
   // Wait until the motion threshold before capturing, so a normal click behaves normally.
+ }
+ function updateDragGoal(p){
+  if(!drag)return;
+  const m=measure(),base=drag.original,pos=p-(axis==='x'?m.left:m.top),delta=pos-drag.grabOffset-center(base);
+  goal=stretchedRect(base,axis,delta,forceGoal,axis==='x'?m.w:m.h);
+  setTarget(near(pos,drag.direction));
  }
  function move(e){
   if(!drag||drag.id!==e.pointerId)return;
   const p=axis==='x'?e.clientX:e.clientY,delta=p-drag.origin,now=performance.now();
-  if(!drag.moved&&Math.abs(delta)>5){drag.moved=true;host.setPointerCapture?.(e.pointerId);host.classList.add('lens-dragging')}
+  if(!drag.moved&&Math.abs(delta)>5){
+   drag.moved=true;try{host.setPointerCapture?.(e.pointerId)}catch{}host.classList.add('lens-dragging');
+  }
   if(!drag.moved)return;
-  const speed=(p-drag.last)/Math.max(5,now-drag.time);drag.speed=drag.speed*.45+speed*.55;drag.time=now;drag.last=p;drag.delta=delta;
-  const measureNow=measure(),base=drag.original;
-  forceGoal=axis==='y'?verticalElasticAmount(drag.speed,e.pointerType==='pen'?e.pressure:0):horizontalElasticAmount(drag.speed,e.pointerType==='pen'?e.pressure:0);
-  goal=stretchedRect(base,axis,delta,forceGoal,axis==='x'?measureNow.w:measureNow.h);
-  // Selection is decided using the unscaled position of the user's intended center.
-  setTarget(near(center(base)+delta));request();e.preventDefault();
+  const speed=(p-drag.last)/Math.max(5,now-drag.time);if(p!==drag.last)drag.direction=Math.sign(p-drag.last);
+  drag.speed=drag.speed*.45+speed*.55;drag.time=now;drag.last=p;drag.delta=delta;
+  forceGoal=reduced.matches?0:axis==='y'?verticalElasticAmount(drag.speed,e.pointerType==='pen'?e.pressure:0):horizontalElasticAmount(drag.speed,e.pointerType==='pen'?e.pressure:0);
+  updateDragGoal(p);request();if(e.cancelable)e.preventDefault();
  }
  function finish(e,cancel=false){
   if(!drag||drag.id!==e.pointerId)return;
-  const d=drag;drag=null;if(host.hasPointerCapture?.(e.pointerId))host.releasePointerCapture(e.pointerId);
-  host.classList.remove('lens-dragging');const picked=chosen;setTarget(null);forceGoal=0;
-  if(d.moved){suppressUntil=performance.now()+350;if(!cancel&&picked&&picked!==current())picked.click()}
+  const d=drag,p=axis==='x'?e.clientX:e.clientY,hasPosition=Number.isFinite(p);
+  // Some fast mouse/touch swipes end before a final move is delivered.
+  // Recalculate from pointerup and commit exactly once, never from stale hover.
+  const moved=d.moved||(!cancel&&hasPosition&&Math.abs(p-d.origin)>5);
+  if(!cancel&&moved&&hasPosition){
+   if(p!==d.last)d.direction=Math.sign(p-d.last);d.last=p;forceGoal=0;updateDragGoal(p);
+  }
+  const picked=chosen;drag=null;
+  if(host.hasPointerCapture?.(e.pointerId))host.releasePointerCapture(e.pointerId);
+  host.classList.remove('lens-dragging');setTarget(null);forceGoal=0;
+  if(moved){
+   suppressUntil=performance.now()+350;
+   if(!cancel&&picked&&picked!==current()){picked.click();if(axis==='x'||!window.matchMedia('(max-width:760px)').matches)current()?.focus({preventScroll:true})}
+  }
   setGoal();request();
  }
  function cancel(e){if(drag)finish({pointerId:drag.id},true)}
@@ -197,8 +241,17 @@ function mountSelector(host,axis,selector){
  attach();setGoal();
  new MutationObserver(sync).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  new ResizeObserver(sync).observe(host);host.addEventListener('scroll',()=>{if(axis==='x'&&host.scrollTop!==0)host.scrollTop=0;sync()},{passive:true});window.addEventListener('resize',sync,{passive:true});
- host.addEventListener('pointerdown',down);window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',e=>finish(e,true));host.addEventListener('lostpointercapture',e=>finish(e,true));window.addEventListener('blur',cancel);
- host.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+ host.addEventListener('keydown',e=>{
+  const b=e.target.closest(selector),list=items(),index=list.indexOf(b);
+  if(index<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const next=statusKeyIndex(e.key,index,list.length,axis);if(next<0)return;
+  e.preventDefault();e.stopPropagation();const picked=list[next];
+  if(picked!==current())picked.click();if(axis==='y'&&window.matchMedia('(max-width:760px)').matches)document.querySelector('.mobile-menu')?.focus({preventScroll:true});else current()?.focus({preventScroll:true});
+ });
+ host.addEventListener('pointerdown',down);window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',e=>finish(e,true));// Transferring a touch's implicit capture from its button to this host
+ // bubbles a lostpointercapture from the button: that is NOT a cancelled drag.
+ host.addEventListener('lostpointercapture',e=>{if(e.target===host)finish(e,true)});window.addEventListener('blur',cancel);
+ host.addEventListener('click',e=>{if(e.isTrusted&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
  // Redraw for the moving grid only briefly; no permanent rendering loop.
  window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||scrolling()||reduced.matches||!renderer||document.body.classList.contains('gallery-active')||document.body.classList.contains('rail-shifting'))return;const b=host.getBoundingClientRect();if(e.clientX<b.left-260||e.clientX>b.right+260||e.clientY<b.top-260||e.clientY>b.bottom+260)return;gridUntil=performance.now()+140;request()},{passive:true});
  // Scroll normally with the last settled lens texture. Refract the new

@@ -82,3 +82,8 @@ input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textb
  padding-inline:max(12px,calc((var(--rail-carousel-width,100%) - var(--carousel-card-width))/2));
  contain:layout paint;
 }
+
+/* Keep the library's controls anchored even when a filter has no matches.
+   A short empty list must not collapse the page and force a scroll jump. */
+.collection{min-block-size:calc(100dvh - 90px)}
+#cards .empty{min-block-size:clamp(230px,45svh,440px);display:grid;align-content:center;justify-items:center}

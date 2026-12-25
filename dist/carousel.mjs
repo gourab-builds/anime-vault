@@ -180,7 +180,7 @@ export function mountCarousel(doc=document,win=window){
  // Horizontal keys work whenever this layout is visible, even if the
  // user just clicked a layout/category button. Up/down stay native.
  function keysAvailable(e){
-   if(!isOn()||originals.length<2||drag||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
+   if(e.defaultPrevented||e.target?.closest?.('#tabs')||!isOn()||originals.length<2||drag||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
       e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||
       (doc.body.classList.contains('gallery-active')||doc.body.classList.contains('admin-active'))||doc.querySelector('#modal:not([hidden])'))return false;
    const r=grid.getBoundingClientRect();
