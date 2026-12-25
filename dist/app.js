@@ -159,7 +159,7 @@ function openGallery(initialMode='sphere'){if(!apiReady){notification('Collectio
  galleryLoad??=import('./gallery.mjs');galleryLoad.then(()=>{if(request===galleryRequest)document.dispatchEvent(new CustomEvent('vault:gallery-open',{detail:{items:detail,mode}}))}).catch(()=>{galleryLoad=null;notification('Gallery could not load. Please try again.')});
 }
 document.addEventListener('vault:gallery-request',openGallery);
-let categoryAppearance=null,upcomingFocusFrame=0,upcomingScrollUntil=0;
+let categoryAppearance=null,upcomingFocusRun=0,upcomingScrollUntil=0;
 function focusUpcomingCalendar(){
  if(category!=='Upcoming')return;
  const calendar=$('#calendar'),tabs=$('#tabs'),bar=$('.topbar');if(!calendar||!tabs)return;
@@ -171,14 +171,14 @@ function focusUpcomingCalendar(){
  window.scrollTo({top:target,behavior:reduced?'instant':'smooth'});
 }
 function changeCat(c,fromTabs=false){
- if(upcomingFocusFrame){cancelAnimationFrame(upcomingFocusFrame);upcomingFocusFrame=0}
+ const focusRun=++upcomingFocusRun;
  // Cancel an in-flight calendar scroll if the user quickly switches away.
  if(c!=='Upcoming'&&performance.now()<upcomingScrollUntil){window.scrollTo({top:window.scrollY,behavior:'instant'});upcomingScrollUntil=0}
  const tabs=$('#tabs'),before=tabs.getBoundingClientRect(),anchor=fromTabs||(before.bottom>0&&before.top<window.innerHeight);
  category=c;calVisible=false;setMenu(false);render(false,true);
  // Upcoming is the sole intentional calendar-focus exception. All other
  // filters retain their current viewport position when the library is visible.
- if(c==='Upcoming'){upcomingFocusFrame=requestAnimationFrame(()=>{upcomingFocusFrame=0;focusUpcomingCalendar()})}
+ if(c==='Upcoming'){queueMicrotask(()=>{if(focusRun===upcomingFocusRun)focusUpcomingCalendar()})}
  else if(anchor){const shift=tabs.getBoundingClientRect().top-before.top;if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'})}
  else if(c!=='All')$('.collection').scrollIntoView({behavior:'smooth',block:'start'});
  // A new filter fades in once; never translate, scale or reanimate the

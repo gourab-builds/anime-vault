@@ -20,10 +20,10 @@ test('short/mobile viewports never hide a fitting calendar behind sticky header 
 });
 test('only Upcoming launches scheduled calendar focus, other filters retain anchor and reduced motion is respected',()=>{
  const app=fs.readFileSync('dist/app.js','utf8');
- assert.match(app,/if\(c==='Upcoming'\)\{upcomingFocusFrame=requestAnimationFrame/);
+ assert.match(app,/if\(c==='Upcoming'\)\{queueMicrotask/);
  assert.match(app,/else if\(anchor\)\{const shift=tabs\.getBoundingClientRect\(\)\.top-before\.top/);
  assert.match(app,/window\.scrollTo\(\{top:target,behavior:reduced\?'instant':'smooth'\}\)/);
- assert.match(app,/cancelAnimationFrame\(upcomingFocusFrame\)/);
+ assert.match(app,/focusRun===upcomingFocusRun/);
 });
 
 test('medium desktop Upcoming calendar can use its own available width without reducing touch targets',()=>{
