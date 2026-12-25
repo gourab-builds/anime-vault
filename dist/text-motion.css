@@ -4,7 +4,10 @@
 .hero-inner{animation:none}
 .hero .eyebrow{animation:vault-eyebrow-scan .86s cubic-bezier(.22,.74,.18,1) both;transform-origin:left}
 @keyframes vault-eyebrow-scan{from{opacity:0;clip-path:inset(0 100% 0 0);letter-spacing:3.8px;filter:blur(3px)}to{opacity:1;clip-path:inset(0 0 0 0);letter-spacing:1.8px;filter:blur(0)}}
-.hero h1 .hero-line{color:inherit;display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.065em;margin-bottom:-.065em}
+/* Tight headline tracking makes the final glyph's painted ink wider than its
+   advance box. Keep the ink visible and reserve a small end gutter so the
+   letter cannot be shaved off by the line's clipping edge during decoding. */
+.hero h1 .hero-line{color:inherit;display:inline-block;overflow:visible;vertical-align:bottom;padding-inline-end:max(5px,.09em);padding-bottom:.065em;margin-bottom:-.065em}
 .hero h1 .hero-ink{display:inline-block;color:inherit;position:relative;animation:none}
 .hero h1 .hero-period{color:#88eaff}
 .hero h1.decoding .hero-ink{color:transparent}

@@ -42,3 +42,11 @@ test('production startup signals readiness and avoids the former eight-second wa
  assert.match(app,/dispatchEvent\(new Event\('vault:app-ready'\)\)/);
  assert.doesNotMatch(html,/},8000\)/);
 });
+
+test('hero headline preserves glyph overhang and end padding while the decode overlay remains intact',()=>{
+ const motion=fs.readFileSync('dist/text-motion.css','utf8'),responsive=fs.readFileSync('dist/responsive.css','utf8'),html=fs.readFileSync('dist/index.html','utf8');
+ assert.match(motion,/\.hero h1 \.hero-line\{[^}]*overflow:visible;[^}]*padding-inline-end:max\(5px,\.09em\)/);
+ assert.match(motion,/\.hero h1 \.decode-overlay\{position:absolute;inset:0;pointer-events:none/);
+ assert.match(responsive,/\.hero-inner\{max-width:100%;min-width:0\}/);
+ assert.match(html,/<h1 aria-label="My anime universe\."><span class="hero-line"><span class="hero-ink">My anime<\/span><\/span><br>/);
+});

@@ -193,3 +193,7 @@ body{min-width:0}
 @media(min-width:761px) and (max-width:1080px){.sidebar{--rail-left-pad:12px}}
 @media(min-width:761px) and (max-height:900px){.sidebar{--rail-right-pad:16px}}
 @media(min-width:761px) and (max-height:860px){.sidebar{--rail-brand-pad:5px;--rail-nav-pad:7px;--rail-foot-pad:7px}}
+
+/* Allow the hero flex item to shrink with the actual content width, including
+   sidebar and browser-zoom changes, rather than its intrinsic title width. */
+.hero-inner{max-width:100%;min-width:0}
