@@ -1,0 +1,10 @@
+# Anime Vault
+
+> Gourab Dandapat’s personal anime watchlist and release tracker, with a public read-only collection and interactive discovery tools.
+
+- [Anime Vault](https://anime-vault-ina.pages.dev/): Browse the public collection, search anime and view episode progress, watchlist statuses, completed-title galleries, a release calendar and a decision wheel.
+- [Project repository](https://github.com/gourab-builds/anime-vault): Application source, documentation and deployment instructions.
+
+## Notes
+
+The collection is personal, not an exhaustive anime database or a streaming service. Release dates and episode totals can change. An account is not needed to browse or use the decision wheel. Only the verified owner can manage records.
