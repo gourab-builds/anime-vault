@@ -127,20 +127,22 @@ let sidebarCollapsed=false;try{sidebarCollapsed=localStorage.getItem('av-sidebar
 function syncSidebar(){const app=$('.app');app.classList.toggle('rail-collapsed',sidebarCollapsed);const toggle=$('.rail-toggle');toggle.setAttribute?.('aria-expanded',String(!sidebarCollapsed));toggle.setAttribute?.('aria-label',sidebarCollapsed?'Expand sidebar':'Collapse sidebar');toggle.title=sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}
 let railRun=0,railTimer=0,railEnd=null;
 function animateSidebar(){
- if(typeof window==='undefined'||matchMedia('(prefers-reduced-motion: reduce)').matches){syncSidebar();return}
  const app=$('.app'),run=++railRun;
  clearTimeout(railTimer);if(railEnd)app.removeEventListener('transitionend',railEnd);
- document.body.classList.add('rail-shifting');
  function done(){
    if(run!==railRun)return;
-   clearTimeout(railTimer);app.removeEventListener('transitionend',railEnd);railEnd=null;
+   clearTimeout(railTimer);if(railEnd)app.removeEventListener('transitionend',railEnd);railEnd=null;
    document.body.classList.remove('rail-shifting');document.dispatchEvent(new CustomEvent('vault:rail-settled'));
  }
+ if(typeof window==='undefined'||matchMedia('(prefers-reduced-motion: reduce), (max-width:760px)').matches){syncSidebar();done();return}
+ const starting=!document.body.classList.contains('rail-shifting');
+ document.body.classList.add('rail-shifting');
+ if(starting)document.dispatchEvent(new CustomEvent('vault:rail-start'));
  // Animate the real grid track. Reversing mid-flight starts at its current
  // interpolated width, rather than replacing the live page with snapshots.
  railEnd=e=>{if(e.target===app&&e.propertyName==='grid-template-columns')done()};
  app.addEventListener('transitionend',railEnd);
- syncSidebar();railTimer=setTimeout(done,520);
+ syncSidebar();railTimer=setTimeout(done,340);
 }
 
 function setMenu(open){$('#sidebar').classList.toggle('open',open);$('.mobile-scrim').hidden=!open;$('.mobile-menu').setAttribute?.('aria-expanded',String(open))}
@@ -281,4 +283,4 @@ $('#search').addEventListener('input',e=>{query=e.target.value;$('#clear-search'
 async function initialize(){try{items=await authApi.loadCollection();apiReady=true;render(true);if(location.hash==='#infinite-gallery')openGallery();else if(location.hash==='#admin')openAdmin(false)}catch(e){collectionFailed=true;render(true);notification('Cannot load collection. Reload to retry.');$('#list-count').textContent='Collection unavailable · refresh to retry'}finally{if(document.documentElement){document.documentElement.dataset.vaultAppReady='true';document.dispatchEvent(new Event('vault:app-ready'))}}}
 initialize();
 authApi.onSignedOut(()=>{owner=false;adminVerifiedUntil=0;if(adminOpen)renderAdmin();else render(true)});
-if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('popstate',adminRoute);window.addEventListener('hashchange',adminRoute)}if(typeof ResizeObserver!=='undefined'){new ResizeObserver(syncTabIndicator).observe($('#tabs'))}
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('popstate',adminRoute);window.addEventListener('hashchange',adminRoute)}if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>{if(!document.body.classList.contains('rail-shifting'))syncTabIndicator()}).observe($('#tabs'));document.addEventListener('vault:rail-settled',syncTabIndicator)}

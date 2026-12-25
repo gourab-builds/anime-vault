@@ -144,7 +144,7 @@ body{min-width:0}
   transition:background .18s,border-color .18s,box-shadow .18s,color .18s,gap var(--rail-speed) var(--rail-ease),padding var(--rail-speed) var(--rail-ease);
  }
  .sidebar .nav-label,.sidebar .brand-text,.sidebar .mode-copy{
-  transition:opacity 200ms ease,transform var(--rail-speed) var(--rail-ease),max-width var(--rail-speed) var(--rail-ease);
+  transition:opacity 140ms ease,transform var(--rail-speed) var(--rail-ease),max-width var(--rail-speed) var(--rail-ease);
  }
  .rail-collapsed .sidebar .navbutton{justify-content:center;padding-inline:0;gap:0}
  .rail-collapsed .sidebar .nav-label,.rail-collapsed .sidebar .navbutton .count,.rail-collapsed .sidebar .rail-shortcut,

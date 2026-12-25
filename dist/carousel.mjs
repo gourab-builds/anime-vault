@@ -55,6 +55,7 @@ export function mountCarousel(doc=document,win=window){
  let buffer=0,period=0,first=0,runway=0,glideX=null,rememberedId=null;
  const held=new Set();let keyFrame=0,keyX=null,keyV=0,keyTime=null;
  const isOn=()=>grid.classList.contains('carousel-view');
+ const railShifting=()=>doc.body.classList.contains('rail-shifting');
  const bound=x=>clamp(x,0,maxScroll);
  function stopKeys(){held.clear();if(keyFrame)win.cancelAnimationFrame(keyFrame);keyFrame=0;keyX=null;keyV=0;keyTime=null}
  function stop(){if(inertia)win.cancelAnimationFrame(inertia);inertia=0;navTarget=null;glideX=null;stopKeys()}
@@ -87,9 +88,9 @@ export function mountCarousel(doc=document,win=window){
    if(navTarget!==null){const destination=bound(centers[navTarget]-width/2);if(Math.abs(destination-grid.scrollLeft)>2)grid.scrollTo({left:destination,behavior:'smooth'});else navTarget=null}
    return grid.scrollLeft;
  }
- function request(){if(isOn()&&!frame)frame=win.requestAnimationFrame(paint)}
+ function request(){if(isOn()&&!frame&&!railShifting())frame=win.requestAnimationFrame(paint)}
  function paint(now){
-   frame=0;if(!isOn()||!cards.length)return;
+   frame=0;if(!isOn()||!cards.length||railShifting())return;
    // Coalesce pointer events to one compositor scroll write per display frame.
    if(dragGoal!==null){grid.scrollLeft=bound(dragGoal);dragGoal=null}
    const left=recenter(grid.scrollLeft),x=left+width/2,i=nearestIndex(centers,x);
@@ -214,7 +215,15 @@ export function mountCarousel(doc=document,win=window){
  prev.addEventListener('click',()=>stepCard(-1));
  next.addEventListener('click',()=>stepCard(1));
  new win.MutationObserver(refresh).observe(grid,{attributes:true,attributeFilter:['class'],childList:true});
- new win.ResizeObserver(refresh).observe(grid);reduced.addEventListener?.('change',()=>{stop();resetPaint();request()});
+ // A width transition used to rebuild the 707-item carousel on every frame.
+ // Retain the selected card and painted poses until the real rail settles.
+ doc.addEventListener('vault:rail-start',()=>{
+   if(navTarget!==null)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});
+   stop();if(frame)win.cancelAnimationFrame(frame);frame=0;
+   if(isOn()&&grid.clientWidth)grid.style.setProperty('--rail-carousel-width',grid.clientWidth+'px');
+ });
+ doc.addEventListener('vault:rail-settled',()=>{grid.style.removeProperty('--rail-carousel-width');refresh();request()});
+ new win.ResizeObserver(()=>{if(!railShifting())refresh()}).observe(grid);reduced.addEventListener?.('change',()=>{stop();resetPaint();request()});
  refresh();
 }
 if(typeof document!=='undefined')mountCarousel();

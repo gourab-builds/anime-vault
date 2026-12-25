@@ -21,3 +21,17 @@ test('collapsed rail centers semantic controls and removes the hidden label and 
  assert.match(css,/\.rail-collapsed \.sidebar > \.side-brand\{padding-inline:0\}/);
  assert.match(css,/\.sidebar \.rail-toggle\{right:-14px\}/);
 });
+
+
+test('quick sidebar motion defers expensive carousel and tab resize processing to a single settled pass',()=>{
+ const glass=fs.readFileSync('dist/glass.css','utf8'),app=fs.readFileSync('dist/app.js','utf8'),carousel=fs.readFileSync('dist/carousel.mjs','utf8');
+ assert.match(glass,/--rail-speed:240ms;--rail-ease:cubic-bezier\(\.22,\.72,\.24,1\)/);
+ assert.match(app,/syncSidebar\(\);railTimer=setTimeout\(done,340\)/);
+ assert.match(app,/vault:rail-start/);
+ assert.match(app,/vault:rail-settled/);
+ assert.match(carousel,/new win.ResizeObserver\(\(\)=>\{if\(!railShifting\(\)\)refresh\(\)\}\)/);
+ assert.match(carousel,/doc.addEventListener\('vault:rail-settled',\(\)=>\{grid.style.removeProperty\('--rail-carousel-width'\);refresh\(\);request\(\)\}\)/);
+ assert.match(carousel,/setProperty\('--rail-carousel-width',grid.clientWidth/);
+ const cards=fs.readFileSync('dist/carousel.css','utf8');assert.match(cards,/width:var\(--rail-carousel-width,100%\);max-width:none/);assert.match(cards,/contain:layout paint/);
+ assert.match(carousel,/if\(isOn\(\)&&!frame&&!railShifting\(\)\)/);
+});

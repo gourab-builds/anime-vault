@@ -70,3 +70,15 @@ input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textb
  background:linear-gradient(rgb(0 0 0 / var(--carousel-shade,0)),rgb(0 0 0 / var(--carousel-shade,0))),linear-gradient(143deg,#ffffff13,transparent 15%,transparent 77%,#bef1ff1c 100%);
 }
 #cards.carousel-virtual .poster.poster-loading::before{animation:none!important;background:linear-gradient(145deg,#104661,#266685)}
+
+
+/* Keep the flex track's 707 logical shells at a stable width during the
+   short rail motion. Its outer margin follows the resizing content center
+   (no poster scaling or snap). Once settled, the live track remeasures. */
+.rail-shifting .collection{overflow:clip}
+.rail-shifting #cards.carousel-view{
+ width:var(--rail-carousel-width,100%);max-width:none;
+ margin-inline:calc((100% - var(--rail-carousel-width,100%))/2);
+ padding-inline:max(12px,calc((var(--rail-carousel-width,100%) - var(--carousel-card-width))/2));
+ contain:layout paint;
+}
