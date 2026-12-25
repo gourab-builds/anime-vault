@@ -1,5 +1,6 @@
 import * as ownerAuth from './owner-auth.mjs';
 import {excludeOwnerAnalytics,takePendingOwnerAction} from './analytics.mjs';
+import {calendarFocusTarget} from './calendar-focus.mjs';
 const authApi=ownerAuth.api;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icons={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 8v8m4-8v8"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/>',upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 13v7h16v-7"/>',shield:'<path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m8 12 3 3 5-6"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
@@ -126,7 +127,7 @@ function selectCollectionView(view){
  if(previousVirtual!==shouldVirtualizeCards(currentCardItems))renderCards(currentCardItems);
 }
 function formatDate(v){return new Date(v+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-function renderCalendar(){const show=calVisible||category==='Upcoming';if(!show){$('#calendar-area').innerHTML='';return}const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),dayKey=d=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-'),events=items.filter(x=>x.category==='Upcoming'&&x.date===selectedDay);
+function renderCalendar(){$('#calendar-area').toggleAttribute('data-upcoming',category==='Upcoming');const show=calVisible||category==='Upcoming';if(!show){$('#calendar-area').innerHTML='';return}const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),dayKey=d=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-'),events=items.filter(x=>x.category==='Upcoming'&&x.date===selectedDay);
 $('#calendar-area').innerHTML='<section class="calendar" id="calendar"><div><div class="cal-head"><h3>'+calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><div><button data-action="prev-month" aria-label="Previous month">‹</button> <button data-action="next-month" aria-label="Next month">›</button></div></div><div class="calendar-grid">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<span class="weekday">'+d+'</span>').join('')+'<span></span>'.repeat(first)+Array.from({length:days},(_,i)=>{const d=i+1,k=dayKey(d),has=items.some(x=>x.category==='Upcoming'&&x.date===k);return '<button class="day '+(k===dateOffset(0)?'today ':'')+(k===selectedDay?'selected':'')+'" data-day="'+k+'" aria-label="'+escape(formatDate(k))+(has?', release scheduled':'')+'" aria-pressed="'+(k===selectedDay)+'">'+d+(has?'<i></i>':'')+'</button>'}).join('')+'</div></div><div class="cal-events"><div class="eyebrow">RELEASE CALENDAR</div><h3>'+formatDate(selectedDay)+'</h3><p>Dates are added manually by the vault owner.</p>'+(events.length?events.map(a=>'<div class="event"><b>'+escape(a.title)+'</b><small>Upcoming</small></div>').join(''):'<p>No releases scheduled on this day.</p>')+'</div></section>'}
 let sidebarCollapsed=false;try{sidebarCollapsed=localStorage.getItem('av-sidebar-collapsed')==='1'}catch{}
 function syncSidebar(){const app=$('.app');app.classList.toggle('rail-collapsed',sidebarCollapsed);const toggle=$('.rail-toggle');toggle.setAttribute?.('aria-expanded',String(!sidebarCollapsed));toggle.setAttribute?.('aria-label',sidebarCollapsed?'Expand sidebar':'Collapse sidebar');toggle.title=sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}
@@ -158,14 +159,27 @@ function openGallery(initialMode='sphere'){if(!apiReady){notification('Collectio
  galleryLoad??=import('./gallery.mjs');galleryLoad.then(()=>{if(request===galleryRequest)document.dispatchEvent(new CustomEvent('vault:gallery-open',{detail:{items:detail,mode}}))}).catch(()=>{galleryLoad=null;notification('Gallery could not load. Please try again.')});
 }
 document.addEventListener('vault:gallery-request',openGallery);
-let categoryAppearance=null;
+let categoryAppearance=null,upcomingFocusFrame=0,upcomingScrollUntil=0;
+function focusUpcomingCalendar(){
+ if(category!=='Upcoming')return;
+ const calendar=$('#calendar'),tabs=$('#tabs'),bar=$('.topbar');if(!calendar||!tabs)return;
+ const y=window.scrollY,cr=calendar.getBoundingClientRect(),tr=tabs.getBoundingClientRect();
+ const topInset=bar?bar.getBoundingClientRect().height+Math.max(0,parseFloat(getComputedStyle(bar).top)||0)+12:12;
+ const target=calendarFocusTarget({calendarTop:cr.top+y,calendarBottom:cr.bottom+y,filtersBottom:tr.bottom+y,viewportHeight:window.innerHeight,topInset,maxScroll:Math.max(0,document.documentElement.scrollHeight-window.innerHeight)});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ upcomingScrollUntil=reduced?0:performance.now()+1000;
+ window.scrollTo({top:target,behavior:reduced?'instant':'smooth'});
+}
 function changeCat(c,fromTabs=false){
+ if(upcomingFocusFrame){cancelAnimationFrame(upcomingFocusFrame);upcomingFocusFrame=0}
+ // Cancel an in-flight calendar scroll if the user quickly switches away.
+ if(c!=='Upcoming'&&performance.now()<upcomingScrollUntil){window.scrollTo({top:window.scrollY,behavior:'instant'});upcomingScrollUntil=0}
  const tabs=$('#tabs'),before=tabs.getBoundingClientRect(),anchor=fromTabs||(before.bottom>0&&before.top<window.innerHeight);
  category=c;calVisible=false;setMenu(false);render(false,true);
- // Avoid dragging the viewport to a different place while the user is
- // already working in the library. Upcoming adds a calendar above the tabs.
- if(anchor){const shift=tabs.getBoundingClientRect().top-before.top;if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'})}
- else if(c==='Upcoming')$('#calendar')?.scrollIntoView({behavior:'smooth',block:'center'});
+ // Upcoming is the sole intentional calendar-focus exception. All other
+ // filters retain their current viewport position when the library is visible.
+ if(c==='Upcoming'){upcomingFocusFrame=requestAnimationFrame(()=>{upcomingFocusFrame=0;focusUpcomingCalendar()})}
+ else if(anchor){const shift=tabs.getBoundingClientRect().top-before.top;if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'})}
  else if(c!=='All')$('.collection').scrollIntoView({behavior:'smooth',block:'start'});
  // A new filter fades in once; never translate, scale or reanimate the
  // surrounding overview, poster wall, or selection rail.

@@ -197,3 +197,11 @@ body{min-width:0}
 /* Allow the hero flex item to shrink with the actual content width, including
    sidebar and browser-zoom changes, rather than its intrinsic title width. */
 .hero-inner{max-width:100%;min-width:0}
+
+/* For Upcoming focus, use the space actually available beside the sidebar.
+   A medium desktop with enough calendar width need not stack the events,
+   making both complete calendar and filters fit without shrinking day buttons. */
+#calendar-area[data-upcoming]{container-type:inline-size}
+@container (min-width:650px){
+ #calendar-area[data-upcoming] .calendar{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr)}
+}
