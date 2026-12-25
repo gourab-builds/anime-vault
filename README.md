@@ -49,3 +49,7 @@ All visitors have public SELECT access to the collection; the database independe
 ## Metadata and credits
 
 Episode metadata is cross-referenced from the [Anime Offline Database](https://github.com/ipkpjersi/anime-offline-database), [maintained fork](https://github.com/athanasso/anime-offline-database), current AniList records and official broadcasters or distributors. Database metadata is attributed under the applicable ODbL/DbCL licenses. Release counts refer to matched releases, not unverified cumulative franchise totals. Artwork copyrights remain with their owners; no third-party anime artwork collection is redistributed in this repository. PDF.js is bundled with its license. Fonts include their accompanying licenses.
+
+## Privacy and analytics
+
+Google Analytics is optional and not loaded until a visitor explicitly accepts. Declining does not affect the collection or tools; Privacy preferences allows revocation. Analytics records the canonical public homepage view, not search terms, form inputs, or owner screens. The tag is excluded from the owner workspace and trusted-device sessions.
