@@ -1,4 +1,16 @@
+<div align="center">
+
 # Anime Vault
+
+**Your anime collection, release tracker and personal watchlist.**
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-Launch-24b9df?style=for-the-badge)](https://anime-vault-ina.pages.dev/)
+[![Project](https://img.shields.io/badge/Project-Watchlist-17242d?style=for-the-badge)](https://github.com/gourab-builds/anime-vault)
+[![Source](https://img.shields.io/badge/Source-GitHub-24292e?style=for-the-badge&logo=github)](https://github.com/gourab-builds/anime-vault)
+
+[**Open live website**](https://anime-vault-ina.pages.dev/) · [Download ZIP](https://github.com/gourab-builds/anime-vault/archive/refs/heads/main.zip) · [Quick start](#local-setup) · [Features](#features)
+
+</div>
 
 **[Open the live website](https://anime-vault-ina.pages.dev/)**
 
@@ -24,6 +36,20 @@ A personal anime watchlist and release tracker built for fast everyday browsing.
 The public repository contains the application, migrations, tests and deployment tooling. The actual watchlist lives in the database and is not embedded in application source. Anime cover art is referenced from its original providers; artwork remains the property of its respective rights holders. See the source links in the app for verified release metadata. Covers without a verified match use a neutral placeholder. Unreleased episode totals may change.
 
 ## Local setup
+
+### Get the project
+
+**Download ZIP:** visit the [repository](https://github.com/gourab-builds/anime-vault), choose **Code → Download ZIP** (or use the [direct download](https://github.com/gourab-builds/anime-vault/archive/refs/heads/main.zip)), then extract the archive and open the project folder in VS Code or a terminal.
+
+**Clone using Git:**
+
+```bash
+git clone https://github.com/gourab-builds/anime-vault.git
+cd anime-vault
+```
+
+Follow the requirements and startup commands below.
+
 
 Requires Node.js 22.13+ (or 24+) and npm.
 
