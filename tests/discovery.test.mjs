@@ -33,3 +33,19 @@ test('unknown paths have a noindex 404 page without interfering with existing ha
  const builder=read('scripts/build.mjs');
  assert.ok(builder.includes('/admin*\\n  X-Robots-Tag: noindex, nofollow'));
 });
+
+test('structured website metadata matches public homepage, publisher attribution and actual release date',()=>{
+ const html=read('dist/index.html'),sitemap=read('dist/sitemap.xml');
+ const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(data['@context'],'https://schema.org');
+ assert.equal(data['@type'],'WebSite');
+ assert.equal(data.name,'Anime Vault');
+ assert.equal(data.url,home);
+ assert.equal(data.publisher['@type'],'Person');
+ assert.equal(data.publisher.name,'Gourab Dandapat');
+ assert.deepEqual(data.publisher.sameAs,['https://github.com/gourab-builds']);
+ assert.match(data.description,/public read-only collection/);
+ assert.match(html,/<h1 aria-label="My anime universe\."/);
+ assert.match(html,/<footer>[^<]*[\s\S]*?Personal anime watchlist by <a href="https:\/\/github.com\/gourab-builds"[^>]*>Gourab Dandapat<\/a>/);
+ assert.match(sitemap,/<lastmod>2026-12-25<\/lastmod>/);
+});
