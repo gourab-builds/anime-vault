@@ -24,18 +24,9 @@ A personal anime watchlist and release tracker built for fast everyday browsing.
 - Watchlist categories, episode progress, search and three interchangeable views (spotlight carousel, grid and compact list)
 - Infinite spherical poster gallery and 3D spiral gallery
 - Native, touch-friendly scrolling and bounded mobile carousel rendering
-- One-time staggered reveal for Vault overview statistics, with reduced-motion support
 - Manual release calendar and a temporary public decision wheel
 - Owner-only inline editing, dedicated administration, bulk TXT/PDF/DOCX import and JSON export
 - Supabase-backed shared collection with verified owner authentication and database-enforced permissions
-
-### Vault overview entrance
-
-The five live statistics reveal in a gentle sequence when the overview enters the viewport, using a 50 ms stagger, a short fade and a subtle rise. The reveal plays only once per page load, keeps the existing card layout fixed, and respects reduced-motion preferences. It uses native browser animation without a new framework or animation dependency.
-
-![Vault overview statistic cards after the one-time staggered reveal](docs/readme-overview-reveal.png)
-
-*Actual overview screenshot after the entrance animation settles. Try the live site to see the motion.*
 
 ## Architecture
 
