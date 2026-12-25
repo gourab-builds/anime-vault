@@ -25,7 +25,7 @@ The public repository contains the application, migrations, tests and deployment
 
 ## Local setup
 
-Requires Node.js 22+ and npm.
+Requires Node.js 22.13+ (or 24+) and npm.
 
 ```bash
 npm ci

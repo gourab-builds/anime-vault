@@ -24,3 +24,14 @@ test('writes use remote CRUD and optimistic revision checks, public app never pe
  assert.match(app,/await authApi.deleteEntry/);
  assert.doesNotMatch(app,/localStorage.setItem\([^,]+,JSON.stringify\(items\)/);
 });
+
+test('production build refreshes the pinned PDF parser and applies HTTPS hardening',()=>{
+ const builder=fs.readFileSync('scripts/build.mjs','utf8'), pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+ assert.match(pkg.dependencies['pdfjs-dist'],/^\d+\.\d+\.\d+$/);
+ assert.match(builder,/node_modules\/pdfjs-dist\/legacy\/build/);
+ assert.match(builder,/Strict-Transport-Security: max-age=31536000/);
+ assert.match(app,/isEvalSupported:false,enableScripting:false/);
+ assert.match(app,/pdf.numPages>500/);
+ assert.match(app,/finally\{await task.destroy\(\)\}/);
+ assert.match(app,/safeCardColor\(a.color\)/);
+});

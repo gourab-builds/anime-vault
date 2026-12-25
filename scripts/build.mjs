@@ -11,9 +11,15 @@ const env=readEnv(),url=env.SUPABASE_URL,key=env.SUPABASE_PUBLISHABLE_KEY;
 if(!url||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key||!key.startsWith('sb_publishable_'))throw Error('Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (.env or Cloudflare environment). Never supply a secret key.');
 fs.writeFileSync('dist/config.mjs','export const config='+JSON.stringify({url,key})+';\n');
 await build({stdin:{contents:"export {createClient} from '@supabase/supabase-js';",resolveDir:process.cwd(),sourcefile:'supabase-client.js'},bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,outfile:'dist/vendor/supabase.mjs',legalComments:'eof'});
+// Keep the vendored parser synchronized with the exact audited npm version.
+for(const file of ['pdf.min.mjs','pdf.worker.min.mjs']){
+ fs.copyFileSync('node_modules/pdfjs-dist/legacy/build/'+file,'dist/vendor/'+file);
+}
+fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','dist/vendor/LICENSE.pdfjs');
 console.log('Production frontend built.');
 import {createHash} from 'node:crypto';
 const html=fs.readFileSync('dist/index.html','utf8');
 const hashes=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter(m=>m[1].trim()).map(m=>"'sha256-"+createHash('sha256').update(m[1],'utf8').digest('base64')+"'");
 const policy=["default-src 'self'","base-uri 'none'","object-src 'none'","frame-ancestors 'none'","form-action 'self'","script-src 'self' "+hashes.join(' '),"style-src 'self' 'unsafe-inline'","img-src 'self' https: data: blob:","font-src 'self' data:","connect-src 'self' "+url+" https://api.jikan.moe","worker-src 'self' blob:","frame-src 'none'","media-src 'none'"].join('; ');
-fs.writeFileSync('dist/_headers',`/*\n  Content-Security-Policy: ${policy}\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Cache-Control: no-cache\n`);
+fs.writeFileSync('dist/_headers',`/*\n  Content-Security-Policy: ${policy}\n  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Cache-Control: no-cache\n`);

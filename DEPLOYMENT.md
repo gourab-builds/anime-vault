@@ -25,7 +25,7 @@ npm run build
 npm run check
 ```
 
-The build bundles the pinned Supabase JS client and generates a project-specific CSP. `dist/config.mjs`, the generated SDK bundle and the generated `dist/_headers` are ignored in Git; they are regenerated on every deployment. Content security policy blocks inline scripts other than the hashed bootstrap. Static asset responses are configured for revalidation.
+The build bundles the pinned Supabase JS client and generates a project-specific CSP. `dist/config.mjs`, the generated SDK bundle and the generated `dist/_headers` are ignored in Git; they are regenerated on every deployment. Content security policy blocks inline scripts other than the hashed bootstrap. HTTPS is enforced with HSTS; the pinned PDF parser is refreshed during builds. Keep a unique owner password and MFA enabled; leaked-password checking is available on eligible Supabase plans. Static asset responses are configured for revalidation.
 
 ## 3. Deploy to Cloudflare Pages
 
