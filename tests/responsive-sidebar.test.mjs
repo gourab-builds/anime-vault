@@ -18,7 +18,7 @@ test('collapsed rail centers semantic controls and removes the hidden label and 
  assert.match(css,/\.rail-collapsed \.sidebar \.navbutton\{justify-content:center;padding-inline:0;gap:0\}/);
  assert.match(css,/\.rail-collapsed \.sidebar \.mode-copy\{max-width:0;min-width:0;padding-inline:0;margin-inline:0\}/);
  assert.match(css,/\.rail-collapsed \.sidebar \.rail-shortcut\{flex:0 0 0;border-width:0\}/);
- assert.match(css,/\.rail-collapsed \.sidebar > \.side-brand\{padding-inline:0\}/);
+ assert.match(css,/\.rail-collapsed \.sidebar > \.side-brand\{padding-inline:var\(--rail-brand-pad\)\}/);
  assert.match(css,/\.sidebar \.rail-toggle\{right:-14px\}/);
 });
 
@@ -34,4 +34,15 @@ test('quick sidebar motion defers expensive carousel and tab resize processing t
  assert.match(carousel,/setProperty\('--rail-carousel-width',grid.clientWidth/);
  const cards=fs.readFileSync('dist/carousel.css','utf8');assert.match(cards,/width:var\(--rail-carousel-width,100%\);max-width:none/);assert.match(cards,/contain:layout paint/);
  assert.match(carousel,/if\(isOn\(\)&&!frame&&!railShifting\(\)\)/);
+});
+
+
+test('logo and rail icons animate between fixed endpoints without flex-centering bounce',()=>{
+ const css=fs.readFileSync('dist/responsive.css','utf8');
+ assert.match(css,/--rail-closed-inner:calc\(var\(--rail-closed-width\) - var\(--rail-left-pad\) - var\(--rail-right-pad\) - 2px\)/);
+ assert.match(css,/\.sidebar \.brand \.logo\{\s*position:absolute;left:calc\(var\(--rail-brand-pad\) \+ 21px\);top:50%/);
+ assert.match(css,/\.rail-collapsed \.sidebar \.brand \.logo\{left:calc\(var\(--rail-closed-inner\)\/2\)\}/);
+ assert.match(css,/\.rail-collapsed \.sidebar \.navbutton \.ico\{left:calc/);
+ assert.match(css,/transition:left var\(--rail-speed\) var\(--rail-ease\)/);
+ assert.doesNotMatch(css,/\.rail-collapsed \.sidebar \.brand\{justify-content:center/);
 });
