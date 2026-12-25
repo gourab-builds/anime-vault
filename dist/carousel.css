@@ -23,7 +23,7 @@
 #cards.carousel-view .anime-card{
  flex:0 0 var(--carousel-card-width);width:var(--carousel-card-width);min-width:0;
  animation:none!important;transform:var(--carousel-transform,none);
- transform-origin:50% 42%;transition:none;filter:var(--carousel-filter,none);
+ transform-origin:50% 42%;transition:none;filter:none;
  position:relative;box-shadow:inset 0 1px 2px #f8fdffca,0 9px 24px #001a3460;
  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
@@ -44,7 +44,7 @@ input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textb
 /* Keep below-the-fold collection geometry stable until the full library is mounted. */
 .library-loading{min-height:clamp(230px,48vh,430px);display:flex;align-items:center;justify-content:center;gap:10px;color:#c9eef8;font-size:14px;font-weight:600;grid-column:1/-1;width:100%;flex:0 0 100%;min-width:0}.library-loading-dot{width:10px;height:10px;border-radius:50%;background:#80e8fc;box-shadow:0 0 16px #80e8fc;animation:library-pulse .85s ease-in-out infinite alternate}@keyframes library-pulse{to{opacity:.35;transform:scale(.8)}}@media(prefers-reduced-motion:reduce){.library-loading-dot{animation:none}}
 
-/* Mobile-only carousel shells are deliberately cheap to paint. Hydrated
+/* Virtual carousel shells are deliberately cheap to paint. Hydrated
    cards retain precisely the existing art, optical treatment and transforms.
    The minimum block size keeps the library height stable during a fast fling. */
 #cards.carousel-virtual .virtual-slot{min-height:calc((var(--carousel-card-width) - 12px) / .76 + 144px)}
@@ -61,3 +61,12 @@ input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textb
  #cards:not(.carousel-view) .anime-card{-webkit-backdrop-filter:none;backdrop-filter:none}
  .poster .poster-preview{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Filtered perspective cards create costly offscreen surfaces, especially in WebKit.
+   Preserve the same spotlight by shading each visible card's face instead;
+   its existing optical rim and high-resolution poster stay intact. */
+#cards.carousel-view .anime-card::after{
+ z-index:9;pointer-events:none;
+ background:linear-gradient(rgb(0 0 0 / var(--carousel-shade,0)),rgb(0 0 0 / var(--carousel-shade,0))),linear-gradient(143deg,#ffffff13,transparent 15%,transparent 77%,#bef1ff1c 100%);
+}
+#cards.carousel-virtual .poster.poster-loading::before{animation:none!important;background:linear-gradient(145deg,#104661,#266685)}

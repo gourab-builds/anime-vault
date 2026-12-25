@@ -9,11 +9,11 @@ test('gallery modules are deferred until requested and the direct route remains 
  assert.match(app,/location\.hash==='#infinite-gallery'\)openGallery/);
 });
 test('production keeps personal watchlist data and third-party art copies out of static source',()=>{
- const app=fs.readFileSync('dist/app.js','utf8'),data=fs.readFileSync('dist/data.mjs','utf8'),html=fs.readFileSync('dist/index.html','utf8');
+ const app=fs.readFileSync('dist/app.js','utf8'),data=fs.readFileSync('dist/public-data.mjs','utf8'),html=fs.readFileSync('dist/index.html','utf8');
  assert(!fs.existsSync('dist/watchlist-data.mjs'));
  assert(!fs.existsSync('dist/posters/collection'));
  assert.doesNotMatch(app,/av-collection-v2|localStorage.setItem\(STORAGE_KEY/);
- assert.match(data,/pageSize=1000/);assert.match(data,/\.range\(start,start\+pageSize-1\)/);
+ assert.match(data,/pageSize=1000/);assert.match(data,/offset:String\(start\),limit:String\(pageSize\)/);
  assert.match(html,/as="image" href="\.\/hero\.webp" fetchpriority="high"/);
 });
 test('offscreen headings and inactive shadow canvas do not eagerly rasterize',()=>{

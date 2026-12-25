@@ -105,3 +105,33 @@ body{min-width:0}
 }
 
 @media(max-width:360px) and (orientation:portrait){.dialog[data-dialog=wheel] .wheel-wrap{width:min(100%,clamp(120px,calc(100dvh - 407px),290px))}}
+
+
+/* A rail panel is an intrinsic-height stack: never let flexbox shrink the
+   glass around fixed-height controls. This applies in both Safari and
+   Chromium, including when browser zoom reduces the CSS viewport height. */
+.sidebar > .glass-rail{flex-shrink:0}
+.sidebar > .side-navigation{flex:0 0 auto;min-height:max-content}
+.sidebar .navbutton{min-height:35px}
+.sidebar{height:100vh;height:100dvh}
+@media(min-width:761px) and (max-height:900px){
+ .sidebar{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-right:14px;overscroll-behavior-y:contain}
+ .sidebar::-webkit-scrollbar{display:none}
+ .sidebar .rail-toggle{right:-9px}
+ /* The entire rounded panel remains intact; scrolling exposes the footer. */
+ .rail-collapsed .sidebar .navbutton::after{display:none!important}
+}
+@media(min-width:761px) and (max-height:860px){
+ .sidebar{gap:8px;padding-top:10px;padding-bottom:10px}
+ .sidebar > .side-navigation{padding:8px 7px}
+ .sidebar .navbutton{height:clamp(35px,calc(10vh - 37px),43px);margin:2px 0}
+ .sidebar .rail-search{margin-bottom:7px}
+ .sidebar .side-caption,.rail-collapsed .sidebar .side-caption{margin-top:6px}
+ .sidebar .tools-label,.rail-collapsed .sidebar .tools-label{height:22px;padding-top:8px;margin-top:8px}
+ .sidebar > .side-brand,.rail-collapsed .sidebar > .side-brand{min-height:56px;padding:8px 5px}
+ .sidebar > .sidebar-foot{padding:7px}
+}
+@media(max-width:760px){
+ .sidebar{overflow:auto;overscroll-behavior-y:contain}
+ .sidebar > .side-navigation{flex:0 0 auto}
+}

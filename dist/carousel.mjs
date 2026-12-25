@@ -58,7 +58,7 @@ export function mountCarousel(doc=document,win=window){
  const bound=x=>clamp(x,0,maxScroll);
  function stopKeys(){held.clear();if(keyFrame)win.cancelAnimationFrame(keyFrame);keyFrame=0;keyX=null;keyV=0;keyTime=null}
  function stop(){if(inertia)win.cancelAnimationFrame(inertia);inertia=0;navTarget=null;glideX=null;stopKeys()}
- function clearCard(card){card.style.removeProperty('--carousel-transform');card.style.removeProperty('--carousel-opacity');card.style.removeProperty('--carousel-filter');card.style.removeProperty('z-index')}
+ function clearCard(card){card.style.removeProperty('--carousel-transform');card.style.removeProperty('--carousel-opacity');card.style.removeProperty('--carousel-shade');card.style.removeProperty('z-index')}
  function resetPaint(){for(const card of painted.keys())clearCard(card);painted.clear()}
  function removeCopies(){for(const c of grid.querySelectorAll('[data-loop-copy]'))c.remove()}
  function copyCard(card){
@@ -107,7 +107,7 @@ export function mountCarousel(doc=document,win=window){
      const z=String(100-Math.min(99,Math.round(Math.abs(centers[j]-x)/8))),opacity=p.opacity.toFixed(3),old=painted.get(card);
      if(old?.transform!==transform)card.style.setProperty('--carousel-transform',transform);
      if(old?.z!==z)card.style.zIndex=z;
-     if(old?.opacity!==opacity){card.style.setProperty('--carousel-opacity',opacity);card.style.setProperty('--carousel-filter','brightness('+opacity+')')}
+     if(old?.opacity!==opacity){card.style.setProperty('--carousel-opacity',opacity);card.style.setProperty('--carousel-shade',(1-p.opacity).toFixed(3))}
      visible.set(card,{transform,z,opacity});
    }
    for(const card of painted.keys())if(!visible.has(card))clearCard(card);
@@ -127,7 +127,7 @@ export function mountCarousel(doc=document,win=window){
  function stepCard(dir){go((navTarget??nearestIndex(centers,grid.scrollLeft+width/2))+dir)}
  function refresh(){
    const on=isOn(),real=[...grid.querySelectorAll('.anime-card:not([data-loop-copy])')],old=rememberedId;
-   if(!on){if(active){stop();drag=null;dragGoal=null;grid.classList.remove('carousel-dragging');resetPaint();removeCopies();grid.style.removeProperty('--carousel-card-width');active=false;originals=[];cards=[];centers=[];buffer=0;period=0}return}
+   if(!on){if(active){stop();drag=null;detachPointerMove();dragGoal=null;grid.classList.remove('carousel-dragging');resetPaint();removeCopies();grid.style.removeProperty('--carousel-card-width');active=false;originals=[];cards=[];centers=[];buffer=0;period=0}return}
    const changed=real.length!==originals.length||real.some((c,i)=>originals[i]!==c),entering=!active,oldWidth=width;
    width=grid.clientWidth;if(!width)return;
    active=true;controls.hidden=false;originals=real;
@@ -135,7 +135,7 @@ export function mountCarousel(doc=document,win=window){
    const needed=real.length>1?Math.max(10,Math.ceil(width/cardWidth)*2+4):0;
    const copies=grid.querySelectorAll('[data-loop-copy]').length,rebuild=entering||changed||needed!==buffer||copies!==needed*2;
    if(!rebuild&&Math.abs(width-oldWidth)<1){request();return}
-   stop();if(drag){drag=null;dragGoal=null;grid.classList.remove('carousel-dragging')}
+   stop();if(drag){drag=null;detachPointerMove();dragGoal=null;grid.classList.remove('carousel-dragging')}
    resetPaint();grid.style.setProperty('--carousel-card-width',cardWidth+'px');
    if(rebuild){buffer=needed;makeCopies(buffer)}
    cards=[...grid.querySelectorAll('.anime-card')];
@@ -147,10 +147,11 @@ export function mountCarousel(doc=document,win=window){
    const keep=old?real.findIndex(c=>(c.dataset?.cardId||c.querySelector('.poster')?.dataset?.id)===old):-1;
    focused=-1;go(buffer+Math.max(0,keep),false);request();
  }
+ function detachPointerMove(){win.removeEventListener('pointermove',pointerMove)}
  function pointerDown(e){
    if(!isOn()||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.card-actions, input,textarea,select, .empty'))return;
    if(e.target.closest('[data-loop-copy]'))e.preventDefault();
-   if(navTarget!==null)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});stop();dragGoal=null;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:grid.scrollLeft,lastX:e.clientX,lastT:win.performance.now(),v:0,moved:false};
+   if(navTarget!==null)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});stop();dragGoal=null;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:grid.scrollLeft,lastX:e.clientX,lastT:win.performance.now(),v:0,moved:false};win.addEventListener('pointermove',pointerMove,{passive:false});
  }
  function pointerMove(e){
    if(!drag||e.pointerId!==drag.id)return;
@@ -162,7 +163,7 @@ export function mountCarousel(doc=document,win=window){
  }
  function release(e){
    if(!drag||e.pointerId!==drag.id)return;
-   const d=drag;drag=null;if(dragGoal!==null){grid.scrollLeft=bound(dragGoal);dragGoal=null;request()}grid.classList.remove('carousel-dragging');
+   const d=drag;drag=null;detachPointerMove();if(dragGoal!==null){grid.scrollLeft=bound(dragGoal);dragGoal=null;request()}grid.classList.remove('carousel-dragging');
    if(!d.moved)return;
    ignoreClickUntil=win.performance.now()+280;if(grid.hasPointerCapture?.(e.pointerId))grid.releasePointerCapture(e.pointerId);
    if(reduced.matches||e.type==='pointercancel')return;
@@ -205,7 +206,6 @@ export function mountCarousel(doc=document,win=window){
  win.addEventListener('blur',stopKeys);doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stopKeys()});
  grid.addEventListener('scroll',request,{passive:true});
  grid.addEventListener('pointerdown',pointerDown);
- win.addEventListener('pointermove',pointerMove,{passive:false});
  win.addEventListener('pointerup',release);win.addEventListener('pointercancel',release);
  grid.addEventListener('wheel',stop,{passive:true});
  grid.addEventListener('dragstart',e=>{if(isOn())e.preventDefault()});

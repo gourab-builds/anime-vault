@@ -75,7 +75,7 @@ test('held arrow key glide is continuous and refresh-rate independent, then dece
 });
 
 import {virtualCardBand} from '../dist/carousel.mjs';
-test('mobile virtual card hydration remains bounded across the entire logical catalog',()=>{
+test('virtual card hydration remains bounded across the entire logical catalog',()=>{
  for(const i of [0,1,10,350,720,726]){
   const b=virtualCardBand(i,727,3);
   assert(b.start>=0&&b.end<=727&&b.start<=i&&b.end>i);
@@ -83,7 +83,7 @@ test('mobile virtual card hydration remains bounded across the entire logical ca
   assert(b.retainStart<=b.start&&b.retainEnd>=b.end);
  }
 });
-test('only mobile carousel materializes a small band while preserving all logical IDs',()=>{
+test('large carousel materializes a small band while preserving all logical IDs',()=>{
  const app=readFileSync('dist/app.js','utf8');
  const css=readFileSync('dist/carousel.css','utf8');
  assert.match(app,/collectionView==='carousel'&&list.length>80/);
@@ -91,4 +91,12 @@ test('only mobile carousel materializes a small band while preserving all logica
  assert.match(app,/data-card-id=/);
  assert.match(app,/if\(!retain.has\(card\)&&!card.contains\(document.activeElement\)\)emptyVirtualCard/);
  assert.match(css,/poster\.poster-loading::before\{animation:none!important/);
+});
+
+test('large carousel uses bounded hydration at every viewport and cheap spotlight shading',()=>{
+ const app=readFileSync('dist/app.js','utf8'),css=readFileSync('dist/carousel.css','utf8'),js=readFileSync('dist/carousel.mjs','utf8');
+ assert.match(app,/function shouldVirtualizeCards\(list\)\{return collectionView==='carousel'&&list.length>80\}/);
+ assert.match(css,/#cards\.carousel-view \.anime-card::after/);
+ assert.match(css,/--carousel-shade,0/);
+ assert.doesNotMatch(js,/brightness\(/);
 });
