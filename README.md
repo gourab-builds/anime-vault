@@ -12,6 +12,10 @@
 
 </div>
 
+![Anime Vault live watchlist dashboard](docs/readme-live-preview.png)
+
+*Live website preview.*
+
 **[Open the live website](https://anime-vault-ina.pages.dev/)**
 
 A personal anime watchlist and release tracker built for fast everyday browsing. Visitors can explore the collection, completed-title galleries and public decision wheel without an account; the owner manages the collection from a secured administration workspace.
